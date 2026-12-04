@@ -12,6 +12,7 @@ import {
   sauvegarder,
 } from '@/data/storage';
 import type { Objective, SubObjective } from '@/types/goal';
+import { toggleSubObjective } from '@/utils/objectives';
 // ca signifie retire id et completed 
 type NewObjective = Omit<Objective, 'id' | 'completed'>;
 
@@ -158,37 +159,30 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
   async function subObjectiveValide(objectiveId:string,subObjectiveId:string): Promise<boolean> {
     // if(!objectives) return false;
     if (loading || loadError) return false;
+
     // retrouve l'objectifs parent 
     const parentObjective = objectives.find((item) => item.id === objectiveId);
+
     if (!parentObjective) return false;
     // verifie que le sous objectifs existe dans le parent avant de continuer
-    const subObjectiveExists = (parentObjective.subObjectives ?? []).some(
-      (item) => item.id === subObjectiveId
-    );
-    if (!subObjectiveExists) return false;
+    const updatedSubObjectives = toggleSubObjective(parentObjective.subObjectives ?? [],  subObjectiveId)
+    if (!updatedSubObjectives) return false;
 
     // pour recuperer id du sous objectifs et mettre a jours son etat 
-    const updateSubObjective = (parentObjective.subObjectives ?? []).map((item)=>
-      item.id === subObjectiveId
-      ?{
-        ...item,completed:!item.completed
-      }: item
-    );
-    // inserer le sous objectifs mis a jours dans le parent 
-    const updateObjectives = objectives.map((objective)=>
-      objective.id === objectiveId
-      ?
-      {...objective,subObjectives:updateSubObjective}
+   const updateObjective = objectives.map((objective) =>
+    objective.id === objectiveId
+      ? { ...objective, subObjectives: updatedSubObjectives }
       : objective
-    )
+  );
     
-    const saved =  await sauvegarder(updateObjectives);
+    
+    const saved =  await sauvegarder(updateObjective);
 
     if (!saved) {
       return false;
     }
 
-    setObjectives(updateObjectives);
+    setObjectives(updateObjective);
     return true;
   }
 
