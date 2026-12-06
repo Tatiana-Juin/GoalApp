@@ -12,7 +12,7 @@ import {
   sauvegarder,
 } from '@/data/storage';
 import type { Objective, SubObjective } from '@/types/goal';
-import { toggleSubObjective } from '@/utils/objectives';
+import { replaceObjectiveDetails, toggleSubObjective } from '@/utils/objectives';
 // ca signifie retire id et completed 
 type NewObjective = Omit<Objective, 'id' | 'completed'>;
 
@@ -108,20 +108,12 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
   async function updatedObjective(objectiveId: string, name: string, dueDate: Date): Promise<boolean> {
     if (loading || loadError) return false;
 
-    const objectiveExists = objectives.some(
-      (objective) => objective.id === objectiveId
-    );
-    if (!objectiveExists) return false;
-
-    const updatedObjectives = objectives.map((objective) =>
-      objective.id === objectiveId
-        ? { ...objective, name, dueDate }
-        : objective
-    );
-
-    const saved = await sauvegarder(updatedObjectives);
+    
+    const nextObjectives = replaceObjectiveDetails(objectives,objectiveId,name,dueDate)
+    if (!nextObjectives) return false;
+    const saved = await sauvegarder(nextObjectives);
     if (!saved) return false;
-    setObjectives(updatedObjectives);
+    setObjectives(nextObjectives);
     return true;
   }
 

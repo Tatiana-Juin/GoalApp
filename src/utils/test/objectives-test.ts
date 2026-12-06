@@ -1,4 +1,4 @@
-import { toggleSubObjective } from "../objectives";
+import { replaceObjectiveDetails, toggleSubObjective } from "../objectives";
 describe("toggleSubObjective",()=>{
 
     const subObjectives = [
@@ -20,5 +20,35 @@ describe("toggleSubObjective",()=>{
         toggleSubObjective(subObjectives,'a');
 
         expect(subObjectives[0].completed).toBe(false)
+    })
+})
+
+describe("replaceObjectiveDetails",()=>{
+    test("modifier le nom et la date de l'objetifs",()=>{
+        const objectives = [
+            {
+                id:"goal1",
+                name:"Ancien nom",
+                dueDate:  new Date('2026-12-01'),
+                completed:false,
+                subObjectives:[]
+            }
+        ];
+        const newDueDate = new Date("2027-01-15");
+        const result = replaceObjectiveDetails(objectives,"goal1","Nouveau nom",newDueDate);
+
+        expect(result?.[0].name).toBe("Nouveau nom")
+        expect(result?.[0].dueDate).toEqual(newDueDate)
+    });
+    test("Changer 1 objectifs et pas le deuxieme ",()=>{
+        const objectives=[
+            {id:"1",name:"nom1",dueDate:  new Date('2026-12-01'),completed:false,subObjectives:[]},
+            {id:"2",name:"nom2",dueDate:  new Date('2026-12-15'),completed:false,subObjectives:[]}
+        ];
+        const newName="nouveau nom 1";
+         const newDueDate = new Date('2027-01-15');
+        const result = replaceObjectiveDetails(objectives,"2",newName,newDueDate);
+        expect(result?.[1].name).toBe(newName);
+        expect(result?.[1].dueDate).toEqual(newDueDate);
     })
 })
