@@ -40,6 +40,7 @@ describe("replaceObjectiveDetails",()=>{
         expect(result?.[0].name).toBe("Nouveau nom")
         expect(result?.[0].dueDate).toEqual(newDueDate)
     });
+
     test("Changer 1 objectifs et pas le deuxieme ",()=>{
         const objectives=[
             {id:"1",name:"nom1",dueDate:  new Date('2026-12-01'),completed:false,subObjectives:[]},
@@ -50,5 +51,24 @@ describe("replaceObjectiveDetails",()=>{
         const result = replaceObjectiveDetails(objectives,"2",newName,newDueDate);
         expect(result?.[1].name).toBe(newName);
         expect(result?.[1].dueDate).toEqual(newDueDate);
+    });
+
+    test("retourne null si l'objectifs existe pas" , ()=>{
+        const objectives = [
+            {
+                id:"goal1",
+                name:"Ancien nom",
+                dueDate:  new Date('2026-12-01'),
+                completed:false,
+                subObjectives:[]
+            }
+        ];
+         const result = replaceObjectiveDetails(
+            objectives,
+            'inexistant',
+            'Nouveau nom',
+            new Date('2027-01-15')
+        );
+        expect(result).toBeNull()
     })
 })
