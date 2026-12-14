@@ -34,3 +34,30 @@ export function replaceObjectiveDetails(
     );
 
 }
+
+// sert a renomer un sous objectifs dans la liste des objectifs
+export function replaceSubObjectiveName(
+    objectives:Objective[],
+    objectiveId:string,
+    subObjectiveId:string,
+    newName:string
+): Objective[] | null{
+    const parent = objectives.find((objective) =>objective.id ===objectiveId)
+    if (!parent) return null;
+    
+    const subObjectives = parent.subObjectives ?? [];
+    if (!subObjectives.some((item) => item.id === subObjectiveId)) {
+        return null;
+    }
+
+    return objectives.map((objective)=>
+        objective.id === objectiveId
+        ?{
+            ...objective,
+            subObjectives:subObjectives.map((item)=>
+            item.id === subObjectiveId ? { ...item, name: newName } : item
+            )
+        }
+        :objective
+    )
+}

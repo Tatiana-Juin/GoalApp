@@ -1,4 +1,4 @@
-import { replaceObjectiveDetails, toggleSubObjective } from "../objectives";
+import { replaceObjectiveDetails, replaceSubObjectiveName, toggleSubObjective } from "../objectives";
 describe("toggleSubObjective",()=>{
 
     const subObjectives = [
@@ -23,6 +23,7 @@ describe("toggleSubObjective",()=>{
     })
 })
 
+// TEST POUR LES MODIFICATION D'UN OBJECTIFS 
 describe("replaceObjectiveDetails",()=>{
     test("modifier le nom et la date de l'objetifs",()=>{
         const objectives = [
@@ -70,5 +71,27 @@ describe("replaceObjectiveDetails",()=>{
             new Date('2027-01-15')
         );
         expect(result).toBeNull()
+    })
+})
+
+describe('replaceSubObjectiveName',()=>{
+       const objectives = [
+            {id:"1",name:"nom1",dueDate:  new Date('2026-12-01'),completed:false,subObjectives:[
+                {id:"1",name:"sous objective1",completed:false},
+                {id:"2",name:"sous objective 2",completed:true}
+            ]},
+        ]
+    test("Changer le nom d'un sous objective et pas les autres information , ni les autre sous objective",()=>{
+        
+        const result = replaceSubObjectiveName(
+            objectives,'1','1','nouveau nom'
+        );
+         expect(result?.[0].subObjectives?.[0].name).toBe('nouveau nom');
+        expect(result?.[0].subObjectives?.[0].completed).toBe(false);
+        expect(result?.[0].subObjectives?.[1]).toEqual(
+            objectives[0].subObjectives[1]
+        );
+        expect(result?.[0].name).toBe(objectives[0].name);
+        expect(result?.[0].dueDate).toEqual(objectives[0].dueDate);
     })
 })

@@ -12,7 +12,7 @@ import {
   sauvegarder,
 } from '@/data/storage';
 import type { Objective, SubObjective } from '@/types/goal';
-import { replaceObjectiveDetails, toggleSubObjective } from '@/utils/objectives';
+import { replaceObjectiveDetails, replaceSubObjectiveName, toggleSubObjective } from '@/utils/objectives';
 // ca signifie retire id et completed 
 type NewObjective = Omit<Objective, 'id' | 'completed'>;
 
@@ -116,6 +116,7 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
     setObjectives(nextObjectives);
     return true;
   }
+  
 
   // POUR AJOUTER UN SOUS OBJECTIVE
   async function addSubObjective(objectiveId:string,name:string) {
@@ -177,41 +178,25 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
     setObjectives(updateObjective);
     return true;
   }
-
+  // METTRE A JOURS LES OUS OBJECTIFS
   async function updatedSubObjective(objectiveId:string,subObjectiveId:string,nameSubObjective:string) : Promise<boolean>{
     if (loading || loadError) return false;
 
     // retrouve l'objectifs parent 
-    const parentObjective = objectives.find((item) => item.id === objectiveId);
-    if (!parentObjective) return false;
-    // verifie que le sous objectifs existe dans le parent avant de continuer
-    const subObjectiveExists = (parentObjective.subObjectives ?? []).some(
-      (item) => item.id === subObjectiveId
+    const nextObjectiveList = replaceSubObjectiveName(
+       objectives,
+      objectiveId,
+      subObjectiveId,
+      nameSubObjective
     );
-    if (!subObjectiveExists) return false;
+    if (!nextObjectiveList) return false;
     
-    // pour recuperer id du sous objectifs et mettre a jours son nom 
-    const updateSubObjective = (parentObjective.subObjectives ?? []).map((item)=>
-      item.id === subObjectiveId
-      ?{
-        ...item,name:nameSubObjective
-      }: item
-    );
-
-     // inserer le sous objectifs mis a jours dans le parent 
-    const updateObjectives = objectives.map((objective)=>
-      objective.id === objectiveId
-      ?
-      {...objective,subObjectives:updateSubObjective}
-      : objective
-    )
-     const saved =  await sauvegarder(updateObjectives);
+     const saved =  await sauvegarder(nextObjectiveList);
 
     if (!saved) {
       return false;
     }
-
-    setObjectives(updateObjectives);
+    setObjectives(nextObjectiveList);
     return true;
   }
 
