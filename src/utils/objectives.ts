@@ -31,3 +31,10 @@ export function removeObjective(
     return objectives.filter((objective) => objective.id !== objectiveId);
 }
 
+export function appendObjective(
+    objectives: Objective[],
+    objective: Objective
+): Objective[] {
+    return [...objectives, objective];
+}
+

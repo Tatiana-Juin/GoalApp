@@ -12,7 +12,11 @@ import {
   sauvegarder,
 } from '@/data/storage';
 import type { Objective, SubObjective } from '@/types/goal';
-import { removeObjective, replaceObjectiveDetails } from '@/utils/objectives';
+import {
+  appendObjective,
+  removeObjective,
+  replaceObjectiveDetails,
+} from '@/utils/objectives';
 import {
   appendSubObjective,
   removeSubObjective,
@@ -82,7 +86,7 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
       id: creerIdUnique(objectives),
       completed: false,
     };
-    const updatedObjectives = [...objectives, newObjective];
+    const updatedObjectives = appendObjective(objectives, newObjective);
     const saved = await sauvegarder(updatedObjectives);
 
     if (!saved) return false;

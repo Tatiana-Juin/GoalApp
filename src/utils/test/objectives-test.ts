@@ -1,4 +1,8 @@
-import { removeObjective, replaceObjectiveDetails } from "../objectives";
+import {
+    appendObjective,
+    removeObjective,
+    replaceObjectiveDetails,
+} from "../objectives";
 import {
     appendSubObjective,
     removeSubObjective,
@@ -102,6 +106,32 @@ describe("replaceObjectiveDetails",()=>{
 
             expect(result).toEqual([objectives[1]]);
             expect(objectives).toHaveLength(2);
+        });
+
+        describe('appendObjective', () => {
+            test('ajoute le nouvel objectif sans modifier la liste d’origine', () => {
+                const objectives = [
+                    {
+                        id: 'existing',
+                        name: 'objectif existant',
+                        dueDate: new Date('2026-12-01'),
+                        completed: false,
+                        subObjectives: [],
+                    },
+                ];
+                const newObjective = {
+                    id: 'new',
+                    name: 'nouvel objectif',
+                    dueDate: new Date('2027-01-15'),
+                    completed: false,
+                    subObjectives: [],
+                };
+
+                const result = appendObjective(objectives, newObjective);
+
+                expect(result).toEqual([...objectives, newObjective]);
+                expect(objectives).toHaveLength(1);
+            });
         });
 
         test("retourne null si l'objectif est introuvable", () => {
