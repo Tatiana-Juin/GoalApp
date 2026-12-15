@@ -1,4 +1,5 @@
-import { replaceObjectiveDetails, replaceSubObjectiveName, toggleSubObjective } from "../objectives";
+import { replaceObjectiveDetails } from "../objectives";
+import { replaceSubObjectiveName, toggleSubObjective } from "../sub-objectives";
 describe("toggleSubObjective",()=>{
 
     const subObjectives = [

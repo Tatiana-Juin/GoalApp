@@ -12,7 +12,8 @@ import {
   sauvegarder,
 } from '@/data/storage';
 import type { Objective, SubObjective } from '@/types/goal';
-import { replaceObjectiveDetails, replaceSubObjectiveName, toggleSubObjective } from '@/utils/objectives';
+import { replaceObjectiveDetails } from '@/utils/objectives';
+import { replaceSubObjectiveName, toggleSubObjective } from '@/utils/sub-objectives';
 // ca signifie retire id et completed 
 type NewObjective = Omit<Objective, 'id' | 'completed'>;
 
