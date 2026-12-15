@@ -1,4 +1,4 @@
-import { replaceObjectiveDetails } from "../objectives";
+import { removeObjective, replaceObjectiveDetails } from "../objectives";
 import {
     appendSubObjective,
     removeSubObjective,
@@ -78,6 +78,46 @@ describe("replaceObjectiveDetails",()=>{
         );
         expect(result).toBeNull()
     })
+
+    describe('removeObjective', () => {
+        test('supprime uniquement l’objectif ciblé', () => {
+            const objectives = [
+                {
+                    id: '1',
+                    name: 'objectif à supprimer',
+                    dueDate: new Date('2026-12-01'),
+                    completed: false,
+                    subObjectives: [],
+                },
+                {
+                    id: '2',
+                    name: 'objectif à conserver',
+                    dueDate: new Date('2026-12-15'),
+                    completed: false,
+                    subObjectives: [],
+                },
+            ];
+
+            const result = removeObjective(objectives, '1');
+
+            expect(result).toEqual([objectives[1]]);
+            expect(objectives).toHaveLength(2);
+        });
+
+        test("retourne null si l'objectif est introuvable", () => {
+            const objectives = [
+                {
+                    id: '1',
+                    name: 'objectif',
+                    dueDate: new Date('2026-12-01'),
+                    completed: false,
+                    subObjectives: [],
+                },
+            ];
+
+            expect(removeObjective(objectives, 'inexistant')).toBeNull();
+        });
+    });
 })
 
 describe('replaceSubObjectiveName',()=>{

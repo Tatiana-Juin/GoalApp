@@ -12,7 +12,7 @@ import {
   sauvegarder,
 } from '@/data/storage';
 import type { Objective, SubObjective } from '@/types/goal';
-import { replaceObjectiveDetails } from '@/utils/objectives';
+import { removeObjective, replaceObjectiveDetails } from '@/utils/objectives';
 import {
   appendSubObjective,
   removeSubObjective,
@@ -94,20 +94,13 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
   async function deleteObjective(objectiveId: string): Promise<boolean> {
     if (loading || loadError) return false;
 
-    const updatedObjectives = objectives.filter(
-      (objective) => objective.id !== objectiveId
-    );
+    const nextObjectives = removeObjective(objectives, objectiveId);
+    if (!nextObjectives) return false;
 
-    if (updatedObjectives.length === objectives.length) {
-      return false;
-    }
+    const saved = await sauvegarder(nextObjectives);
+    if (!saved) return false;
 
-    const saved = await sauvegarder(updatedObjectives);
-    if (!saved) {
-      return false;
-    }
-
-    setObjectives(updatedObjectives);
+    setObjectives(nextObjectives);
     return true;
   }
   // POUR MODIFIER UN OBJECTIF

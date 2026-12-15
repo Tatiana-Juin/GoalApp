@@ -1,4 +1,4 @@
-import { Objective } from "@/types/goal";
+import type { Objective } from "@/types/goal";
  
 // FONCTION POUR LA LOGQUE DE LA MODIFICATION D'UN SOUS OBJECTIFS
 export function replaceObjectiveDetails(
@@ -17,5 +17,17 @@ export function replaceObjectiveDetails(
         : objective
     );
 
+}
+
+export function removeObjective(
+    objectives: Objective[],
+    objectiveId: string
+): Objective[] | null {
+    const objectiveExists = objectives.some(
+        (objective) => objective.id === objectiveId
+    );
+    if (!objectiveExists) return null;
+
+    return objectives.filter((objective) => objective.id !== objectiveId);
 }
 
