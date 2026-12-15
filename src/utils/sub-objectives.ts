@@ -1,4 +1,4 @@
-import { Objective, SubObjective } from "@/types/goal";
+import type { Objective, SubObjective } from "@/types/goal";
 // FONCTION LOGIQUE POUR LA CASE A COCHER
 export function toggleSubObjective(
     subObjectives:SubObjective[],
@@ -67,5 +67,25 @@ export function removeSubObjective(
             ),
           }
         : objective
+    );
+}
+
+export function appendSubObjective(
+    objectives: Objective[],
+    objectiveId: string,
+    subObjective: SubObjective
+): Objective[] | null {
+    const parentExists = objectives.some(
+        (objective) => objective.id === objectiveId
+    );
+    if (!parentExists) return null;
+
+    return objectives.map((objective) =>
+        objective.id === objectiveId
+            ? {
+                  ...objective,
+                  subObjectives: [...(objective.subObjectives ?? []), subObjective],
+              }
+            : objective
     );
 }

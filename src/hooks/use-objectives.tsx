@@ -13,7 +13,12 @@ import {
 } from '@/data/storage';
 import type { Objective, SubObjective } from '@/types/goal';
 import { replaceObjectiveDetails } from '@/utils/objectives';
-import { removeSubObjective, replaceSubObjectiveName, toggleSubObjective } from '@/utils/sub-objectives';
+import {
+  appendSubObjective,
+  removeSubObjective,
+  replaceSubObjectiveName,
+  toggleSubObjective,
+} from '@/utils/sub-objectives';
 // ca signifie retire id et completed 
 type NewObjective = Omit<Objective, 'id' | 'completed'>;
 
@@ -132,17 +137,14 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
       name,
       completed:false
     }
-    // parcourt de la liste d'objectifs et récupere le bon objective pour ensuite le copier et ajouter un sous objectifs
-    const updatedObjectives = objectives.map((item)=>
-      item.id === objectiveId
-      ? {
-        ...item,
-        subObjectives:[...(item.subObjectives ?? []),newSubObjective]
-      }
-      : item
+    const updatedObjectives = appendSubObjective(
+      objectives,
+      objectiveId,
+      newSubObjective
     );
+    if (!updatedObjectives) return false;
 
-     const saved = await sauvegarder(updatedObjectives);
+    const saved = await sauvegarder(updatedObjectives);
 
     if (!saved) return false;
 

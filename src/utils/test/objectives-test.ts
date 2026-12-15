@@ -1,5 +1,6 @@
 import { replaceObjectiveDetails } from "../objectives";
 import {
+    appendSubObjective,
     removeSubObjective,
     replaceSubObjectiveName,
     toggleSubObjective,
@@ -140,5 +141,52 @@ describe('removeSubObjective', () => {
 
     test("retourne null si l'objectif parent est introuvable", () => {
         expect(removeSubObjective([], 'inexistant', '1')).toBeNull();
+    });
+});
+
+describe('appendSubObjective', () => {
+    test('ajoute le sous-objectif au parent ciblé', () => {
+        const objectives = [
+            {
+                id: '1',
+                name: 'objectif',
+                dueDate: new Date('2026-12-01'),
+                completed: false,
+                subObjectives: [
+                    { id: 'existing', name: 'déjà là', completed: false },
+                ],
+            },
+            {
+                id: '2',
+                name: 'autre objectif',
+                dueDate: new Date('2026-12-15'),
+                completed: false,
+                subObjectives: [],
+            },
+        ];
+        const newSubObjective = {
+            id: 'new',
+            name: 'nouveau sous-objectif',
+            completed: false,
+        };
+
+        const result = appendSubObjective(objectives, '1', newSubObjective);
+
+        expect(result?.[0].subObjectives).toEqual([
+            ...objectives[0].subObjectives,
+            newSubObjective,
+        ]);
+        expect(result?.[1]).toEqual(objectives[1]);
+        expect(objectives[0].subObjectives).toHaveLength(1);
+    });
+
+    test("retourne null si l'objectif parent est introuvable", () => {
+        const newSubObjective = {
+            id: 'new',
+            name: 'nouveau sous-objectif',
+            completed: false,
+        };
+
+        expect(appendSubObjective([], 'inexistant', newSubObjective)).toBeNull();
     });
 });
