@@ -13,7 +13,7 @@ import {
 } from '@/data/storage';
 import type { Objective, SubObjective } from '@/types/goal';
 import { replaceObjectiveDetails } from '@/utils/objectives';
-import { replaceSubObjectiveName, toggleSubObjective } from '@/utils/sub-objectives';
+import { removeSubObjective, replaceSubObjectiveName, toggleSubObjective } from '@/utils/sub-objectives';
 // ca signifie retire id et completed 
 type NewObjective = Omit<Objective, 'id' | 'completed'>;
 
@@ -203,26 +203,9 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
 
   async function deleteSubObjective(objectiveId:string,subObjectiveId:string): Promise<boolean>{
     if (loading || loadError) return false;
-    // retrouve l'objectifs parent 
-    const parentObjective = objectives.find((item) => item.id === objectiveId);
-    if (!parentObjective) return false;
-    // verifie que le sous objectifs existe dans le parent avant de continuer
-    const subObjectiveExists = (parentObjective.subObjectives ?? []).some(
-      (item) => item.id === subObjectiveId
-    );
-    if (!subObjectiveExists) return false;
+    const updatedObjectives=removeSubObjective(objectives,objectiveId,subObjectiveId)
+    if (!updatedObjectives) return false;
 
-    
-    const updatedSubObjectives = (parentObjective.subObjectives ?? []).filter(
-      (subObjective) =>subObjective.id !== subObjectiveId
-    )
-
-    // remplace la liste des sous objectifs dans l'objectifs parent 
-    const updatedObjectives = objectives.map((objective)=>
-      objective.id === objectiveId
-      ? {...objective, subObjectives:updatedSubObjectives}
-      : objective
-    )
     const saved = await sauvegarder(updatedObjectives);
     if (!saved) return false;
 

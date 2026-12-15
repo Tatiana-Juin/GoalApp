@@ -42,3 +42,30 @@ export function replaceSubObjectiveName(
         :objective
     )
 }
+
+// FONCTION POUR SUPPRIMER UN SOUS OBJECTIF
+export function removeSubObjective(
+    objectives:Objective[],
+    objectiveId:string,
+    subObjectiveId:string
+): Objective[] | null{
+    // Cherche le parent 
+    const parentObjective = objectives.find((item) => item.id === objectiveId);
+    if (!parentObjective) return null;
+    // verifie qu'il existe bien un sous objectifs
+    const subObjectiveExists = (parentObjective.subObjectives ?? []).some(
+      (item) => item.id === subObjectiveId
+    );
+    if (!subObjectiveExists) return null;
+    // retourne les objectives 
+    return objectives.map((objective) =>
+      objective.id === objectiveId
+        ? {
+            ...objective,
+            subObjectives: (objective.subObjectives ?? []).filter(
+              (subObjective) => subObjective.id !== subObjectiveId
+            ),
+          }
+        : objective
+    );
+}

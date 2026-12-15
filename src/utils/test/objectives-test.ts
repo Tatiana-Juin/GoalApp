@@ -1,5 +1,9 @@
 import { replaceObjectiveDetails } from "../objectives";
-import { replaceSubObjectiveName, toggleSubObjective } from "../sub-objectives";
+import {
+    removeSubObjective,
+    replaceSubObjectiveName,
+    toggleSubObjective,
+} from "../sub-objectives";
 describe("toggleSubObjective",()=>{
 
     const subObjectives = [
@@ -96,3 +100,45 @@ describe('replaceSubObjectiveName',()=>{
         expect(result?.[0].dueDate).toEqual(objectives[0].dueDate);
     })
 })
+
+describe('removeSubObjective', () => {
+    test('supprime uniquement le sous-objectif ciblé', () => {
+        const objectives = [
+            {
+                id: '1',
+                name: 'objectif',
+                dueDate: new Date('2026-12-01'),
+                completed: false,
+                subObjectives: [
+                    { id: '1', name: 'premier', completed: false },
+                    { id: '2', name: 'deuxième', completed: true },
+                ],
+            },
+        ];
+
+        const result = removeSubObjective(objectives, '1', '1');
+
+        expect(result?.[0].subObjectives).toEqual([
+            { id: '2', name: 'deuxième', completed: true },
+        ]);
+        expect(objectives[0].subObjectives).toHaveLength(2);
+    });
+
+    test('retourne null si le sous-objectif est introuvable', () => {
+        const objectives = [
+            {
+                id: '1',
+                name: 'objectif',
+                dueDate: new Date('2026-12-01'),
+                completed: false,
+                subObjectives: [],
+            },
+        ];
+
+        expect(removeSubObjective(objectives, '1', 'inexistant')).toBeNull();
+    });
+
+    test("retourne null si l'objectif parent est introuvable", () => {
+        expect(removeSubObjective([], 'inexistant', '1')).toBeNull();
+    });
+});
