@@ -60,4 +60,35 @@ describe('chargerObjectifs', () => {
 
     await expect(chargerObjectifs()).rejects.toThrow();
   });
+
+  test('fait remonter une erreur si un objectif ne contient pas son identifiant', async () => {
+    jest.mocked(AsyncStorage.getItem).mockResolvedValue(
+      JSON.stringify([
+        {
+          name: 'Mon objectif',
+          dueDate: '2027-01-15T00:00:00.000Z',
+          completed: false,
+          subObjectives: [],
+        },
+      ])
+    );
+
+    await expect(chargerObjectifs()).rejects.toThrow();
+  });
+
+  test('fait remonter une erreur si une date est invalide', async () => {
+    jest.mocked(AsyncStorage.getItem).mockResolvedValue(
+      JSON.stringify([
+        {
+          id: 'goal-1',
+          name: 'Mon objectif',
+          dueDate: 'pas-une-date',
+          completed: false,
+          subObjectives: [],
+        },
+      ])
+    );
+
+    await expect(chargerObjectifs()).rejects.toThrow();
+  });
 });
