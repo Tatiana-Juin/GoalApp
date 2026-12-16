@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { chargerObjectifs } from '../storage';
+import { chargerObjectifs, sauvegarder } from '../storage';
 
 // Pour créer une version simulé . Ici AsyncStorage est remplacer par un module entier 
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -90,5 +90,57 @@ describe('chargerObjectifs', () => {
     );
 
     await expect(chargerObjectifs()).rejects.toThrow();
+  });
+});
+
+describe('sauvegarder', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test('enregistre les objectifs au format JSON et retourne true', async () => {
+    const objectives = [
+      {
+        id: 'goal-1',
+        name: 'Mon objectif',
+        dueDate: new Date('2027-01-15T00:00:00.000Z'),
+        completed: false,
+        subObjectives: [],
+      },
+    ];
+    jest.mocked(AsyncStorage.setItem).mockResolvedValue(undefined);
+
+    await expect(sauvegarder(objectives)).resolves.toBe(true);
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith(
+      '@goalapp/objectives',
+      JSON.stringify(objectives)
+    );
+  });
+
+  test('retourne false et signale une erreur si AsyncStorage échoue', async () => {
+    const objectives = [
+      {
+        id: 'goal-1',
+        name: 'Mon objectif',
+        dueDate: new Date('2027-01-15T00:00:00.000Z'),
+        completed: false,
+        subObjectives: [],
+      },
+    ];
+    const storageError = new Error('Échec AsyncStorage');
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    jest.mocked(AsyncStorage.setItem).mockRejectedValue(storageError);
+
+    await expect(sauvegarder(objectives)).resolves.toBe(false);
+    expect(consoleError).toHaveBeenCalledWith(
+      'Impossible de sauvegarder les objectifs',
+      storageError
+    );
   });
 });
