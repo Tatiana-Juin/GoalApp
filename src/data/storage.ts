@@ -35,4 +35,3 @@ export async function sauvegarder(objectifs: Objective[]): Promise<boolean> {
 	}
 }
 
-// FONCTION POUR AJOUTER DES SOUS OBJECTIFS
