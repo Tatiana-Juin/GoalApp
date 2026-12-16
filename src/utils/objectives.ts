@@ -1,5 +1,11 @@
 import type { Objective } from "@/types/goal";
- 
+// FONCTION POUR LA LOGIQUE DE L'AJOUT D'UN OBJECTIFS
+ export function appendObjective(
+    objectives: Objective[],
+    objective: Objective
+): Objective[] {
+    return [...objectives, objective];
+}
 // FONCTION POUR LA LOGQUE DE LA MODIFICATION D'UN SOUS OBJECTIFS
 export function replaceObjectiveDetails(
     objectives:Objective[],
@@ -18,7 +24,7 @@ export function replaceObjectiveDetails(
     );
 
 }
-
+// SUPPRESSION D'UN OBJECTIFS
 export function removeObjective(
     objectives: Objective[],
     objectiveId: string
@@ -31,10 +37,5 @@ export function removeObjective(
     return objectives.filter((objective) => objective.id !== objectiveId);
 }
 
-export function appendObjective(
-    objectives: Objective[],
-    objective: Objective
-): Objective[] {
-    return [...objectives, objective];
-}
+
 

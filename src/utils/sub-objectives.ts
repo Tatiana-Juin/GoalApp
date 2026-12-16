@@ -15,7 +15,26 @@ export function toggleSubObjective(
         : item
     )
 }
+// FONCTION POUR AJOUTER UN SOUS OBJECTIFS
+export function appendSubObjective(
+    objectives: Objective[],
+    objectiveId: string,
+    subObjective: SubObjective
+): Objective[] | null {
+    const parentExists = objectives.some(
+        (objective) => objective.id === objectiveId
+    );
+    if (!parentExists) return null;
 
+    return objectives.map((objective) =>
+        objective.id === objectiveId
+            ? {
+                  ...objective,
+                  subObjectives: [...(objective.subObjectives ?? []), subObjective],
+              }
+            : objective
+    );
+}
 // sert a renomer un sous objectifs dans la liste des objectifs
 export function replaceSubObjectiveName(
     objectives:Objective[],
@@ -70,22 +89,3 @@ export function removeSubObjective(
     );
 }
 
-export function appendSubObjective(
-    objectives: Objective[],
-    objectiveId: string,
-    subObjective: SubObjective
-): Objective[] | null {
-    const parentExists = objectives.some(
-        (objective) => objective.id === objectiveId
-    );
-    if (!parentExists) return null;
-
-    return objectives.map((objective) =>
-        objective.id === objectiveId
-            ? {
-                  ...objective,
-                  subObjectives: [...(objective.subObjectives ?? []), subObjective],
-              }
-            : objective
-    );
-}

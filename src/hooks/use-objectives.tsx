@@ -94,6 +94,18 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
     setObjectives(updatedObjectives);
     return true;
   }
+  // POUR MODIFIER UN OBJECTIF
+  async function updatedObjective(objectiveId: string, name: string, dueDate: Date): Promise<boolean> {
+    if (loading || loadError) return false;
+
+    
+    const nextObjectives = replaceObjectiveDetails(objectives,objectiveId,name,dueDate)
+    if (!nextObjectives) return false;
+    const saved = await sauvegarder(nextObjectives);
+    if (!saved) return false;
+    setObjectives(nextObjectives);
+    return true;
+  }
   // FONCTION POUR SUPPRESSION
   async function deleteObjective(objectiveId: string): Promise<boolean> {
     if (loading || loadError) return false;
@@ -107,20 +119,7 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
     setObjectives(nextObjectives);
     return true;
   }
-  // POUR MODIFIER UN OBJECTIF
-  async function updatedObjective(objectiveId: string, name: string, dueDate: Date): Promise<boolean> {
-    if (loading || loadError) return false;
-
-    
-    const nextObjectives = replaceObjectiveDetails(objectives,objectiveId,name,dueDate)
-    if (!nextObjectives) return false;
-    const saved = await sauvegarder(nextObjectives);
-    if (!saved) return false;
-    setObjectives(nextObjectives);
-    return true;
-  }
   
-
   // POUR AJOUTER UN SOUS OBJECTIVE
   async function addSubObjective(objectiveId:string,name:string) {
     // verifie que ca a charger
@@ -199,7 +198,7 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
     setObjectives(nextObjectiveList);
     return true;
   }
-
+  // FONCTION POUR SUPPRIMER UN SOUS OBEJCTIVES
   async function deleteSubObjective(objectiveId:string,subObjectiveId:string): Promise<boolean>{
     if (loading || loadError) return false;
     const updatedObjectives=removeSubObjective(objectives,objectiveId,subObjectiveId)
