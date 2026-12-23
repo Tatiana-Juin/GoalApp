@@ -39,16 +39,6 @@ function isStoredObjective(value: unknown): value is StoredObjective {
 	);
 }
 
-/*------------- FONCTION DE NON VERIFICATION--------------------------------  */
-// FONCTION POUR CREER UN ID UNIQUE POUR LES OBJECTIFS ET SOUS OBJCTIFS
-export function creerIdUnique<T extends { id: string }>(elements: T[]): string {
-	let id: string;
-	do {
-		id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-	} while (elements.some((element) => element.id === id));
-
-	return id;
-}
 
 // FONCTION POUR CHARGER LES DONNER 
 export async function chargerObjectifs(): Promise<Objective[]> {

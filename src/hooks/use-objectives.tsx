@@ -8,10 +8,11 @@ import {
 
 import {
   chargerObjectifs,
-  creerIdUnique,
+
   sauvegarder,
 } from '@/data/storage';
 import type { Objective, SubObjective } from '@/types/goal';
+import { creerIdUnique } from '@/utils/ids';
 import {
   appendObjective,
   removeObjective,
