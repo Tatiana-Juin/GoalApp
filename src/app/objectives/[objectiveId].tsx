@@ -1,12 +1,13 @@
 import { useLocalSearchParams,useRouter } from 'expo-router';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View, Alert, Platform } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
 import { ObjectiveStorageError } from '@/components/ObjectiveStorageError';
+import SubObjectiveList from '@/components/SubObjectiveList';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { ActionColors, FontSizes, FontWeights, Radii, Spacing } from '@/constants/theme';
+import { FontSizes, FontWeights, Spacing } from '@/constants/theme';
 import { formStyles } from '@/constants/form-styles';
 import { layoutStyles } from '@/constants/layout-styles';
 import { useObjectives } from '@/hooks/use-objectives';
@@ -14,7 +15,6 @@ import { useTheme } from '@/hooks/use-theme';
 import { useState } from 'react';
 import { ProgressBar } from '@/components/ProgressBar';
 import { getProgress } from '@/utils/progress';
-import { SymbolView } from 'expo-symbols';
 
 export default function ObjectiveDetailScreen() {
   const { objectiveId } = useLocalSearchParams<{ objectiveId: string }>();
@@ -252,115 +252,22 @@ function confirmDeleteSubObjective(subObjectiveId: string, subObjectiveName: str
 
           {/* SOUS OBJECTIFS */}
           <ThemedView style={styles.section}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>
-              Sous-objectifs
-            </ThemedText>
-
-            {!objective.subObjectives?.length ? (
-              <ThemedText themeColor="textSecondary">
-                Aucun sous-objectif pour le moment.
-              </ThemedText>
-            ) : (
-              objective.subObjectives.map((subObjective) => (
-                <View
-                  key={subObjective.id}
-                  style={[
-                    styles.subObjectiveRow,
-                    { borderBottomColor: theme.backgroundElement },
-                  ]}
-                >
-                  {/* Condition pour afficher le input du sous objectifs */}
-                  {editingSubObjectiveId === subObjective.id ? (
-                    <>
-                      <TextInput
-                        value={editedSubObjectiveName}
-                        onChangeText={setEditedSubObjectiveName}
-                        accessibilityLabel="Modifier le nom du sous-objectif"
-                        style={[
-                          layoutStyles.flexFill,
-                          formStyles.inputBase,
-                          styles.input,
-                          {
-                            color: theme.text,
-                            borderColor: theme.backgroundElement,
-                          },
-                        ]}
-                      />
-                    {/* Pour le bouton +  */}
-                      <AppButton
-                        title="modifier"
-                        variant="danger"
-                        onPress={() => void handleUpdateSubObjective()}
-                        style={formStyles.actionButton}
-                      />
-                      <AppButton
-                        title="annuler"
-                        variant="secondary"
-                        onPress={() => setEditingSubObjectiveId(null)}
-                        style={formStyles.actionButton}
-                      />
-                    </>
-                    
-                  ) : (
-                    <>
-                  {/* Pour la case a cocher */}
-                  <Pressable
-                    style={[
-                      styles.checkbox,
-                      subObjective.completed && styles.checkboxCompleted,
-                    ]}
-                    onPress={() => void handleSubObjectiveToggle(subObjective.id)}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: subObjective.completed }}
-                  >
-                    {subObjective.completed && (
-                      <ThemedText style={styles.checkmark}>✓</ThemedText>
-                    )}
-                  </Pressable>
-                  {/* Nom du sous objectifs */}
-                  <ThemedText
-                    style={[
-                      layoutStyles.flexFill,
-                      styles.subObjectiveName,
-                      subObjective.completed && styles.completedText,
-                    ]}
-                  >
-                    {subObjective.name}
-                  </ThemedText>
-                   {/* Bouton modifier sous objectifs  */}
-                  <Pressable
-                    onPress={() => {
-                      setEditingSubObjectiveId(subObjective.id);
-                      setEditedSubObjectiveName(subObjective.name);
-                    }}
-                    style={[styles.subObjectiveIconButton, styles.editSubObjectiveButton]}
-                    accessibilityRole="button"
-                    accessibilityLabel="Modifier le sous-objectif"
-                  >
-                    <SymbolView
-                      name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
-                      size={20}
-                      tintColor={ActionColors.onAction}
-                    />
-                  </Pressable>
-                  {/* Bouton supprimer sous objectifs  */}
-                  <Pressable
-                    onPress={() => confirmDeleteSubObjective(subObjective.id, subObjective.name)}
-                    style={[styles.subObjectiveIconButton, styles.deleteSubObjectiveButton]}
-                    accessibilityRole="button"
-                    accessibilityLabel="Supprimer le sous-objectif"
-                  >
-                    <SymbolView
-                      name={{ ios: 'trash', android: 'delete', web: 'delete' }}
-                      size={20}
-                      tintColor={ActionColors.onAction}
-                    />
-                  </Pressable>
-                  </>
-                  )}
-                </View>
-              ))
-            )}
+            <SubObjectiveList
+              subObjectives={objective.subObjectives ?? []}
+              editingSubObjectiveId={editingSubObjectiveId}
+              editedSubObjectiveName={editedSubObjectiveName}
+              onEditedNameChange={setEditedSubObjectiveName}
+              onToggle={(subObjectiveId) =>
+                void handleSubObjectiveToggle(subObjectiveId)
+              }
+              onStartEditing={(subObjectiveId, subObjectiveName) => {
+                setEditingSubObjectiveId(subObjectiveId);
+                setEditedSubObjectiveName(subObjectiveName);
+              }}
+              onUpdate={() => void handleUpdateSubObjective()}
+              onCancelEditing={() => setEditingSubObjectiveId(null)}
+              onDelete={confirmDeleteSubObjective}
+            />
 
             <View style={styles.addSubObjectiveRow}>
               <TextInput
@@ -445,11 +352,6 @@ const styles = StyleSheet.create({
     marginTop: Spacing.five,
     gap: Spacing.two,
   },
-  sectionTitle: {
-    fontSize: FontSizes.sectionTitle,
-    lineHeight: 32,
-    marginBottom: Spacing.one,
-  },
   addSubObjectiveRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -469,51 +371,5 @@ const styles = StyleSheet.create({
   objectiveActions: {
     marginTop: Spacing.five,
     gap: Spacing.three,
-  },
-  subObjectiveIconButton: {
-    width: 44,
-    height: 44,
-    borderRadius: Radii.control,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  editSubObjectiveButton: {
-    backgroundColor: ActionColors.secondary,
-  },
-  deleteSubObjectiveButton: {
-    backgroundColor: ActionColors.danger,
-  },
-  subObjectiveRow: {
-    minHeight: 58,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    borderBottomWidth: 1,
-    paddingVertical: Spacing.two,
-  },
-  checkbox: {
-    width: 26,
-    height: 26,
-    borderWidth: 2,
-    borderColor: ActionColors.primary,
-    borderRadius: 7,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkboxCompleted: {
-    backgroundColor: ActionColors.primary,
-  },
-  checkmark: {
-    color: ActionColors.onAction,
-    fontSize: FontSizes.largeBody,
-    lineHeight: 21,
-    fontWeight: FontWeights.bold,
-  },
-  subObjectiveName: {
-    fontSize: FontSizes.body,
-  },
-  completedText: {
-    textDecorationLine: 'line-through',
-    opacity: 0.65,
   },
 });
