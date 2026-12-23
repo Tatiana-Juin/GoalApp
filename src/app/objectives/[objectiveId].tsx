@@ -1,20 +1,20 @@
-import { useLocalSearchParams,useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppButton } from '@/components/AppButton';
 import { ObjectiveStorageError } from '@/components/ObjectiveStorageError';
+import { ProgressBar } from '@/components/ProgressBar';
 import SubObjectiveList from '@/components/SubObjectiveList';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { FontSizes, FontWeights, Spacing } from '@/constants/theme';
 import { formStyles } from '@/constants/form-styles';
 import { layoutStyles } from '@/constants/layout-styles';
+import { FontSizes, FontWeights, Spacing } from '@/constants/theme';
 import { useObjectives } from '@/hooks/use-objectives';
 import { useTheme } from '@/hooks/use-theme';
-import { useState } from 'react';
-import { ProgressBar } from '@/components/ProgressBar';
 import { getProgress } from '@/utils/progress';
+import { useState } from 'react';
 
 export default function ObjectiveDetailScreen() {
   const { objectiveId } = useLocalSearchParams<{ objectiveId: string }>();
@@ -250,7 +250,7 @@ function confirmDeleteSubObjective(subObjectiveId: string, subObjectiveName: str
           {/* Pour la barre de progression d'un objectifs */}
           <ProgressBar progress={getProgress(objective.subObjectives ?? [])} />
 
-          {/* SOUS OBJECTIFS */}
+          {/* SOUS OBJECTIFS - AFFICHAGE DE LA LISTE , DES MODIFICATION , SUPPRESSION ET CASE A COCHER  */}
           <ThemedView style={styles.section}>
             <SubObjectiveList
               subObjectives={objective.subObjectives ?? []}
@@ -269,6 +269,7 @@ function confirmDeleteSubObjective(subObjectiveId: string, subObjectiveName: str
               onDelete={confirmDeleteSubObjective}
             />
 
+            {/* AJOUTER UN SOUS OBJECTIFS */}
             <View style={styles.addSubObjectiveRow}>
               <TextInput
                 placeholder="Nom du sous-objectif"
@@ -288,6 +289,7 @@ function confirmDeleteSubObjective(subObjectiveId: string, subObjectiveName: str
                   },
                 ]}
               />
+              
               <AppButton
                 title="+"
                 accessibilityLabel="Ajouter un sous-objectif"
@@ -304,7 +306,7 @@ function confirmDeleteSubObjective(subObjectiveId: string, subObjectiveName: str
           </ThemedView>
 
           <ThemedView style={styles.objectiveActions}>
-            {/* MODIFIER OBJETIVE */}
+            {/* MODIFIER OBJECTIVE */}
             <AppButton
               title="Modifier l'objectif"
               variant="secondary"
@@ -316,6 +318,7 @@ function confirmDeleteSubObjective(subObjectiveId: string, subObjectiveName: str
               }
               style={formStyles.actionButton}
             />
+            
             {/* SUPPRIMER OBJECTIVE */}
             <AppButton
               title="Supprimer l'objectif"

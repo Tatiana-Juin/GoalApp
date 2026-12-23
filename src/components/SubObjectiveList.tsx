@@ -1,9 +1,9 @@
 import { AppButton } from '@/components/AppButton';
 import { ThemedText } from '@/components/themed-text';
-import { useTheme } from '@/hooks/use-theme';
-import { ActionColors, FontSizes, FontWeights, Radii, Spacing } from '@/constants/theme';
 import { formStyles } from '@/constants/form-styles';
 import { layoutStyles } from '@/constants/layout-styles';
+import { ActionColors, FontSizes, FontWeights, Radii, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import type { SubObjective } from '@/types/goal';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -38,12 +38,13 @@ export default function SubObjectiveList({
       <ThemedText type="subtitle" style={styles.sectionTitle}>
         Sous-objectifs
       </ThemedText>
-
+    {/* si on a pas de sous objectives */}
       {subObjectives.length === 0 ? (
         <ThemedText themeColor="textSecondary">
           Aucun sous-objectif pour le moment.
         </ThemedText>
       ) : (
+        // affichage des sous objectifs 
         subObjectives.map((subObjective) => (
           <View
             key={subObjective.id}
@@ -52,6 +53,7 @@ export default function SubObjectiveList({
               { borderBottomColor: theme.backgroundElement },
             ]}
           >
+            {/* POUR LA MODIFICATION */}
             {editingSubObjectiveId === subObjective.id ? (
               <>
                 <TextInput
@@ -83,6 +85,7 @@ export default function SubObjectiveList({
               </>
             ) : (
               <>
+              {/* POUR LA CASE A COCHER*/}
                 <Pressable
                   style={[
                     styles.checkbox,
@@ -120,6 +123,7 @@ export default function SubObjectiveList({
                     tintColor={ActionColors.onAction}
                   />
                 </Pressable>
+                {/* POUR LA SUPPRESSION  */}
                 <Pressable
                   onPress={() => onDelete(subObjective.id, subObjective.name)}
                   style={[
