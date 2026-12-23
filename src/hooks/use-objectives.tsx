@@ -149,32 +149,19 @@ export function ObjectivesProvider({ children }: PropsWithChildren) {
   }
 
   async function subObjectiveValide(objectiveId:string,subObjectiveId:string): Promise<boolean> {
-    // if(!objectives) return false;
     if (loading || loadError) return false;
 
-    // retrouve l'objectifs parent 
-    const parentObjective = objectives.find((item) => item.id === objectiveId);
+    const nextObjectives = toggleSubObjective(
+      objectives,
+      objectiveId,
+      subObjectiveId
+    );
+    if (!nextObjectives) return false;
 
-    if (!parentObjective) return false;
-    // verifie que le sous objectifs existe dans le parent avant de continuer
-    const updatedSubObjectives = toggleSubObjective(parentObjective.subObjectives ?? [],  subObjectiveId)
-    if (!updatedSubObjectives) return false;
+    const saved = await sauvegarder(nextObjectives);
+    if (!saved) return false;
 
-    // pour recuperer id du sous objectifs et mettre a jours son etat 
-   const updateObjective = objectives.map((objective) =>
-    objective.id === objectiveId
-      ? { ...objective, subObjectives: updatedSubObjectives }
-      : objective
-  );
-    
-    
-    const saved =  await sauvegarder(updateObjective);
-
-    if (!saved) {
-      return false;
-    }
-
-    setObjectives(updateObjective);
+    setObjectives(nextObjectives);
     return true;
   }
   // METTRE A JOURS LES OUS OBJECTIFS

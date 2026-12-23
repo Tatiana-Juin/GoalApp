@@ -6,26 +6,50 @@ import {
 } from '../sub-objectives';
 
 describe('toggleSubObjective', () => {
-  const subObjectives = [
-    { id: 'a', name: 'premier', completed: false },
-    { id: 'b', name: 'deuxième', completed: true },
+  const objectives = [
+    {
+      id: 'goal-1',
+      name: 'objectif',
+      dueDate: new Date('2026-12-01'),
+      completed: false,
+      subObjectives: [
+        { id: 'a', name: 'premier', completed: false },
+        { id: 'b', name: 'deuxième', completed: true },
+      ],
+    },
   ];
 
   test('inverse la case du sous-objectif ciblé', () => {
-    const result = toggleSubObjective(subObjectives, 'a');
+    const result = toggleSubObjective(objectives, 'goal-1', 'a');
 
-    expect(result?.[0].completed).toBe(true);
-    expect(result?.[1].completed).toBe(true);
+    expect(result?.[0].subObjectives?.[0].completed).toBe(true);
+    expect(result?.[0].subObjectives?.[1].completed).toBe(true);
   });
 
-  test("retourne null si le sous-objectif n'existe pas", () => {
-    expect(toggleSubObjective(subObjectives, 'inexistant')).toBeNull();
+  test("retourne null si l'objectif parent n'existe pas", () => {
+    expect(toggleSubObjective(objectives, 'inexistant', 'a')).toBeNull();
   });
 
-  test("ne modifie pas la liste d'origine", () => {
-    toggleSubObjective(subObjectives, 'a');
+  test("retourne null si le sous-objectif n'existe pas dans le parent", () => {
+    expect(toggleSubObjective(objectives, 'goal-1', 'inexistant')).toBeNull();
+  });
 
-    expect(subObjectives[0].completed).toBe(false);
+  test("ne modifie pas la liste d'origine ni les autres objectifs", () => {
+    const objectivesWithSibling = [
+      ...objectives,
+      {
+        id: 'goal-2',
+        name: 'autre objectif',
+        dueDate: new Date('2026-12-15'),
+        completed: false,
+        subObjectives: [],
+      },
+    ];
+
+    const result = toggleSubObjective(objectivesWithSibling, 'goal-1', 'a');
+
+    expect(objectives[0].subObjectives?.[0].completed).toBe(false);
+    expect(result?.[1]).toEqual(objectivesWithSibling[1]);
   });
 });
 
